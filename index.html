@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Clari · External Data Ingestion — Schema Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --surface2: #f0efe9;
+    --border: rgba(0,0,0,0.08);
+    --border-strong: rgba(0,0,0,0.14);
+    --text: #1a1916;
+    --text-muted: #6b6a64;
+    --text-faint: #a09e96;
+    --accent: #00bfa5;
+    --accent-light: #e0f7f4;
+    --accent-dark: #007a6a;
+    --warn: #f59e0b;
+    --warn-light: #fef3c7;
+    --warn-dark: #92400e;
+    --danger: #ef4444;
+    --danger-light: #fee2e2;
+    --danger-dark: #991b1b;
+    --success: #10b981;
+    --success-light: #d1fae5;
+    --success-dark: #065f46;
+    --mono: 'DM Mono', monospace;
+    --sans: 'Sora', sans-serif;
+    --radius: 10px;
+    --radius-lg: 16px;
+    --radius-xl: 24px;
+  }
+
+  html { font-size: 16px; }
+  body { font-family: var(--sans); background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* ── Header ── */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-mark {
+    width: 28px; height: 28px; border-radius: 6px;
+    background: linear-gradient(135deg, #00bfa5 0%, #0097a7 100%);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .logo-mark svg { width: 16px; height: 16px; fill: white; }
+  .logo-name { font-size: 15px; font-weight: 600; letter-spacing: -0.3px; }
+  .logo-divider { width: 1px; height: 18px; background: var(--border-strong); margin: 0 10px; }
+  .logo-subtitle { font-size: 12px; color: var(--text-muted); font-weight: 400; }
+  .header-badge {
+    font-size: 11px; font-family: var(--mono);
+    background: var(--accent-light); color: var(--accent-dark);
+    padding: 3px 10px; border-radius: 20px; font-weight: 500;
+    border: 1px solid rgba(0,191,165,0.2);
+  }
+
+  /* ── Main layout ── */
+  main { max-width: 1100px; margin: 0 auto; padding: 2.5rem 2rem 4rem; }
+
+  /* ── Hero ── */
+  .hero { margin-bottom: 2.5rem; }
+  .hero-eyebrow {
+    font-size: 11px; font-family: var(--mono); letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--accent-dark);
+    margin-bottom: 10px; display: flex; align-items: center; gap: 8px;
+  }
+  .hero-eyebrow::before {
+    content: ''; display: block; width: 20px; height: 1.5px; background: var(--accent);
+  }
+  .hero h1 {
+    font-size: clamp(22px, 3vw, 30px); font-weight: 600; letter-spacing: -0.6px;
+    line-height: 1.2; color: var(--text); margin-bottom: 10px;
+  }
+  .hero p { font-size: 14px; color: var(--text-muted); line-height: 1.7; max-width: 600px; }
+
+  /* ── Stat cards ── */
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 2.5rem; }
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 1.1rem 1.25rem;
+  }
+  .stat-label { font-size: 11px; color: var(--text-faint); font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 6px; }
+  .stat-value { font-size: 22px; font-weight: 600; letter-spacing: -0.5px; color: var(--text); }
+  .stat-value span { font-size: 13px; font-weight: 400; color: var(--text-muted); margin-left: 2px; }
+
+  /* ── Card ── */
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-xl); overflow: hidden; margin-bottom: 1.5rem;
+  }
+  .card-header {
+    padding: 1.1rem 1.5rem; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  }
+  .card-title { font-size: 13px; font-weight: 600; letter-spacing: -0.2px; }
+  .card-meta { font-size: 12px; color: var(--text-muted); }
+
+  /* ── Tabs ── */
+  .tabs { display: flex; gap: 4px; }
+  .tab {
+    font-size: 12px; font-weight: 500; font-family: var(--sans);
+    padding: 6px 14px; border-radius: 8px; cursor: pointer;
+    border: 1px solid transparent; background: transparent;
+    color: var(--text-muted); transition: all 0.15s;
+  }
+  .tab:hover { background: var(--surface2); color: var(--text); }
+  .tab.active { background: var(--text); color: var(--surface); border-color: var(--text); }
+  .pane { display: none; }
+  .pane.active { display: block; }
+
+  /* ── Data table ── */
+  .tbl-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  thead tr { border-bottom: 1px solid var(--border); }
+  th {
+    padding: 10px 14px; text-align: left; font-weight: 500; font-size: 11px;
+    color: var(--text-faint); letter-spacing: 0.04em; text-transform: uppercase;
+    white-space: nowrap; background: var(--surface2);
+  }
+  th:first-child { border-radius: 0; }
+  td {
+    padding: 9px 14px; border-bottom: 1px solid var(--border);
+    color: var(--text); white-space: nowrap; font-size: 12.5px;
+    font-family: var(--mono);
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: #fafaf7; }
+  td.deleted { opacity: 0.45; }
+
+  /* ── Badges ── */
+  .badge {
+    display: inline-block; font-size: 10.5px; padding: 2px 8px;
+    border-radius: 20px; font-weight: 500; font-family: var(--sans);
+    letter-spacing: 0.01em; white-space: nowrap;
+  }
+  .b-req { background: var(--success-light); color: var(--success-dark); }
+  .b-opt { background: var(--surface2); color: var(--text-muted); border: 1px solid var(--border); }
+  .b-cond { background: var(--warn-light); color: var(--warn-dark); }
+  .b-del { background: var(--danger-light); color: var(--danger-dark); }
+  .b-false { background: var(--surface2); color: var(--text-faint); }
+
+  /* ── Currency chip ── */
+  .currency-chip {
+    display: inline-block; font-size: 10px; padding: 1px 6px;
+    border-radius: 4px; font-family: var(--mono); font-weight: 500;
+    background: var(--accent-light); color: var(--accent-dark);
+    border: 1px solid rgba(0,191,165,0.2); margin-left: 4px;
+  }
+
+  /* ── Code blocks ── */
+  .code-wrap { padding: 0; position: relative; }
+  .copy-btn {
+    position: absolute; top: 14px; right: 14px;
+    font-size: 11px; font-family: var(--sans); font-weight: 500;
+    padding: 5px 12px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--border-strong); background: var(--surface);
+    color: var(--text-muted); transition: all 0.15s; z-index: 2;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .copy-btn:hover { background: var(--surface2); color: var(--text); }
+  pre {
+    margin: 0; padding: 1.5rem 1.5rem 1.5rem 1.5rem;
+    font-family: var(--mono); font-size: 12px; line-height: 1.75;
+    overflow-x: auto; background: #1c1b18; color: #e8e5dc;
+    border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+  }
+  .kw { color: #79c8b8; }
+  .cm { color: #5c5a52; font-style: italic; }
+  .str { color: #c8b87a; }
+  .fn { color: #b8a0e8; }
+  .num { color: #e89060; }
+  .pk { color: #e87070; }
+
+  /* ── Field guide ── */
+  .field-grid { padding: 1.25rem 1.5rem; display: grid; gap: 10px; }
+  .field-row {
+    display: grid; grid-template-columns: 160px 110px 110px 1fr;
+    gap: 12px; align-items: center; padding: 10px 12px;
+    border: 1px solid var(--border); border-radius: var(--radius);
+    font-size: 12.5px;
+  }
+  .field-name { font-family: var(--mono); font-weight: 500; font-size: 12px; color: var(--text); }
+  .field-type { font-family: var(--mono); font-size: 11px; color: var(--text-muted); }
+  .field-note { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+
+  /* ── Notice banner ── */
+  .notice {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 12px 16px; border-radius: var(--radius); margin: 1rem 1.5rem;
+    font-size: 12px; line-height: 1.6; color: var(--warn-dark);
+    background: var(--warn-light); border: 1px solid rgba(245,158,11,0.2);
+  }
+  .notice-icon { font-size: 14px; margin-top: 1px; flex-shrink: 0; }
+
+  /* ── Footer ── */
+  footer {
+    margin-top: 3rem; padding: 1.5rem 2rem;
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    font-size: 11.5px; color: var(--text-faint);
+  }
+  footer a { color: var(--accent-dark); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  @media (max-width: 680px) {
+    main { padding: 1.5rem 1rem 3rem; }
+    .field-row { grid-template-columns: 1fr 1fr; }
+    .field-row .field-note { grid-column: 1 / -1; }
+    header { padding: 0 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 16 16"><path d="M8 1L1 5v6l7 4 7-4V5L8 1zm0 2.2l5 2.8-5 2.8L3 6l5-2.8zM2 7.4l5 2.8v5L2 12.4V7.4zm6 7.8v-5l5-2.8v5l-5 2.8z"/></svg>
+    </div>
+    <span class="logo-name">Clari</span>
+    <div class="logo-divider"></div>
+    <span class="logo-subtitle">External Data Ingestion</span>
+  </div>
+  <span class="header-badge">Snowflake Native Connector</span>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="hero-eyebrow">Schema Reference</div>
+    <h1>Revenue Data Table<br>Structure &amp; Requirements</h1>
+    <p>This page documents the required schema, sample data, and SQL for ingesting external revenue data into Clari via the Native Snowflake Connector.</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-label">Sample Rows</div>
+      <div class="stat-value">15</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Required Fields</div>
+      <div class="stat-value">5</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Supported DBs</div>
+      <div class="stat-value">6</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Sync Mode</div>
+      <div class="stat-value" style="font-size:15px;">Incremental <span>only</span></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Auth Method</div>
+      <div class="stat-value" style="font-size:15px;">Key-pair <span>TLS 1.2+</span></div>
+    </div>
+  </div>
+
+  <!-- Main data card -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">clari_bookings</span>
+      <div class="tabs">
+        <button class="tab active" onclick="show('data',this)">Sample data</button>
+        <button class="tab" onclick="show('ddl',this)">CREATE TABLE</button>
+        <button class="tab" onclick="show('insert',this)">INSERT rows</button>
+        <button class="tab" onclick="show('fields',this)">Field guide</button>
+      </div>
+    </div>
+
+    <!-- Sample data -->
+    <div id="pane-data" class="pane active">
+      <div class="notice">
+        <span class="notice-icon">⚠</span>
+        <span>All updates must be <strong>incremental</strong> — no TRUNCATE, DROP &amp; CREATE, or CREATE OR REPLACE. For Snowflake, all changes must be written to the <strong>Change Data Feed</strong>. Deletes must use soft-delete (<code>isdeleted = TRUE</code>).</span>
+      </div>
+      <div class="tbl-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>id</th>
+              <th>opportunityid</th>
+              <th>accountid</th>
+              <th>userid</th>
+              <th>name</th>
+              <th>booking_amount_currency</th>
+              <th>seats</th>
+              <th>currencyisocode</th>
+              <th>createdat</th>
+              <th>updatedat</th>
+              <th>isdeleted</th>
+            </tr>
+          </thead>
+          <tbody id="data-rows"></tbody>
+        </table>
+      </div>
+      <div style="padding:10px 14px;font-size:11px;color:var(--text-faint);border-top:1px solid var(--border)">
+        15 rows · field names lowercase · <code style="font-family:var(--mono)">booking_amount_currency</code> uses <code style="font-family:var(--mono)">_currency</code> suffix so Clari identifies it as a currency field
+      </div>
+    </div>
+
+    <!-- DDL -->
+    <div id="pane-ddl" class="pane">
+      <div class="code-wrap">
+        <button class="copy-btn" onclick="copyEl('ddl-pre')">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2a2 2 0 012-2h8a2 2 0 012 2v10a2 2 0 01-2 2H6a2 2 0 01-2-2V2zm2-1a1 1 0 00-1 1v10a1 1 0 001 1h8a1 1 0 001-1V2a1 1 0 00-1-1H6zM2 5a1 1 0 00-1 1v8a1 1 0 001 1h8a1 1 0 001-1v-1h-1v1H2V6h1V5H2z"/></svg>
+          Copy SQL
+        </button>
+        <pre id="ddl-pre"><span class="kw">CREATE OR REPLACE TABLE</span> revenue_data.public.clari_bookings (
+  <span class="pk">id</span>                      <span class="kw">VARCHAR</span>(128)    <span class="kw">NOT NULL</span>,  <span class="cm">-- required · unique primary key · no NULLs</span>
+  opportunityid           <span class="kw">VARCHAR</span>(128),             <span class="cm">-- SFDC Opportunity ID</span>
+  accountid               <span class="kw">VARCHAR</span>(128),             <span class="cm">-- SFDC Account ID</span>
+  userid                  <span class="kw">VARCHAR</span>(128),             <span class="cm">-- SFDC Owner ID (at least ONE of 3 ID fields required)</span>
+  name                    <span class="kw">VARCHAR</span>(256),             <span class="cm">-- display name · required if using advanced forecasting</span>
+  booking_amount_currency <span class="kw">DECIMAL</span>(18,2),            <span class="cm">-- _currency suffix → Clari treats as currency field</span>
+  seats                   <span class="kw">DECIMAL</span>(18,2),            <span class="cm">-- plain numeric rollup</span>
+  currencyisocode         <span class="kw">VARCHAR</span>(3),               <span class="cm">-- required when a _currency field is present (e.g. USD, EUR)</span>
+  createdat               <span class="kw">TIMESTAMP_NTZ NOT NULL</span>,   <span class="cm">-- required · set on insert · never change</span>
+  updatedat               <span class="kw">TIMESTAMP_NTZ</span>,            <span class="cm">-- update only when row actually changes</span>
+  isdeleted               <span class="kw">BOOLEAN DEFAULT FALSE</span>,    <span class="cm">-- mandatory for Native Snowflake Connector · soft-delete only</span>
+  <span class="kw">PRIMARY KEY</span> (<span class="pk">id</span>)
+);
+
+<span class="cm">-- Required: enable Change Tracking for Native Snowflake Connector</span>
+<span class="kw">ALTER TABLE</span> revenue_data.public.clari_bookings
+  <span class="kw">SET</span> CHANGE_TRACKING = <span class="fn">TRUE</span>;
+
+<span class="cm">-- Grant read-only access to Clari integration role</span>
+<span class="kw">GRANT SELECT ON</span> revenue_data.public.clari_bookings
+  <span class="kw">TO ROLE</span> clari_integration_role;</pre>
+      </div>
+    </div>
+
+    <!-- INSERT -->
+    <div id="pane-insert" class="pane">
+      <div class="code-wrap">
+        <button class="copy-btn" onclick="copyEl('ins-pre')">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2a2 2 0 012-2h8a2 2 0 012 2v10a2 2 0 01-2 2H6a2 2 0 01-2-2V2zm2-1a1 1 0 00-1 1v10a1 1 0 001 1h8a1 1 0 001-1V2a1 1 0 00-1-1H6zM2 5a1 1 0 00-1 1v8a1 1 0 001 1h8a1 1 0 001-1v-1h-1v1H2V6h1V5H2z"/></svg>
+          Copy SQL
+        </button>
+        <pre id="ins-pre" style="font-size:11.5px"></pre>
+      </div>
+    </div>
+
+    <!-- Field guide -->
+    <div id="pane-fields" class="pane">
+      <div class="field-grid">
+        <div class="field-row">
+          <span class="field-name">id</span>
+          <span class="field-type">VARCHAR / INT</span>
+          <span><span class="badge b-req">Required</span></span>
+          <span class="field-note">Primary key. Must be unique across the dataset. No NULLs. Must be marked as actual PRIMARY KEY in the source table.</span>
+        </div>
+        <div class="field-row">
+          <span class="field-name">opportunityid</span>
+          <span class="field-type">VARCHAR</span>
+          <span><span class="badge b-cond">At least one</span></span>
+          <span class="field-note">SFDC Opportunity ID. At least one of opportunityid, accountid, or userid must be present. All three is ideal.</span>
+        </div>
+        <div class="field-row">
+          <span class="field-name">accountid</span>
+          <span class="field-type">VARCHAR</span>
+          <span><span class="badge b-cond">At least one</span></span>
+          <span class="field-note">SFDC Account ID. No NULLs in ID fields.</span>
+        </div>
+        <div class="field-row">
+          <span class="field-name">userid</span>
+          <span class="field-type">VARCHAR</span>
+          <span><span class="badge b-cond">At least one</span></span>
+          <span class="field-note">SFDC Owner ID.</span>
+        </div>
+        <div class="field-row">
+          <span class="field-name">name</span>
+          <span class="field-type">VARCHAR</span>
+          <span><span class="badge b-cond">If forecasting</span></span>
+          <span class="field-note">Display name per record for advanced forecasting view. Must be unique per record.</span>
+        </div>
+        <div class="field-row">
+          <span class="field-name">[field]_currency</span>
+          <span class="field-type">DECIMAL</span>
+          <span><span class="badge b-opt">Optional</span></span>
+          <span class="field-note">Suffix <code style="font-family:var(--mono);font-size:11px">_currency</code> tells Clari to treat the field as currency. E.g. <code style="font-family:var(--mono);font-size:11px">booking_amount_currency</code>.</span>
+        </div>
+        <div class="field-row">
+          <span class="field-name">[field]</span>
+          <span class="field-type">DECIMAL</span>
+          <span><span class="badge b-req">1+ required</span></span>
+          <span class="field-note">Numeric rollup (e.g. seats, score). Case-insensitive unique per table. Rolled up into CRM records.</span>
+        </div>
+        <div class="field-row">
+          <span class="field-name">currencyisocode</span>
+          <span class="field-type">VARCHAR(3)</span>
+          <span><span class="badge b-cond">If currency</span></span>
+          <span class="field-note">Three-letter ISO code (USD, EUR, GBP…). Mandatory whenever a <code style="font-family:var(--mono);font-size:11px">_currency</code> field is in the schema.</span>
+        </div>
+        <div class="field-row">
+          <span class="field-name">createdat</span>
+          <span class="field-type">TIMESTAMP_NTZ</span>
+          <span><span class="badge b-req">Required</span></span>
+          <span class="field-note">Datetime the record was created. Set once on insert — never update this value.</span>
+        </div>
+        <div class="field-row">
+          <span class="field-name">updatedat</span>
+          <span class="field-type">TIMESTAMP_NTZ</span>
+          <span><span class="badge b-cond">If updates</span></span>
+          <span class="field-note">Datetime of latest update. Only change when the row actually changes. Default = createdat.</span>
+        </div>
+        <div class="field-row">
+          <span class="field-name">isdeleted</span>
+          <span class="field-type">BOOLEAN</span>
+          <span><span class="badge b-req">Native SF</span></span>
+          <span class="field-note">Mandatory for S3 &amp; Native Snowflake Connector. Use soft-delete: set to TRUE instead of deleting the row.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Supported sources -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Supported database sources</span>
+      <span class="card-meta">connect via Clari Studio → Integrations · Fivetran prerequisites below</span>
+    </div>
+    <div id="sources-grid" style="padding:1.25rem 1.5rem;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))"></div>
+  </div>
+
+</main>
+
+<footer>
+  <span>Clari · External Data Ingestion · Confidential — shared under NDA</span>
+  <span>Last updated Apr 9, 2026 · Owners: Ankita Mathur, Neeraj Balyan</span>
+</footer>
+
+<script>
+const rows=[
+  ["REC-001","0060X00000ABC01","0010X00000DEF01","0050X00000GHI01","Acme – Q1 Booking",45000,12,"USD","2025-01-10 08:00:00","2025-01-10 08:00:00",false],
+  ["REC-002","0060X00000ABC02","0010X00000DEF02","0050X00000GHI02","Globex – Renewal",120000,30,"USD","2025-01-15 09:30:00","2025-02-20 14:00:00",false],
+  ["REC-003","0060X00000ABC03","0010X00000DEF03","0050X00000GHI03","Initech – Expansion",67500,18,"EUR","2025-02-01 10:00:00","2025-02-01 10:00:00",false],
+  ["REC-004","0060X00000ABC04","0010X00000DEF04","0050X00000GHI04","Umbrella – New Biz",200000,50,"USD","2025-02-14 11:15:00","2025-03-01 09:00:00",false],
+  ["REC-005","0060X00000ABC05","0010X00000DEF05","0050X00000GHI05","Hooli – Q2 Forecast",85000,22,"GBP","2025-03-03 08:45:00","2025-03-03 08:45:00",false],
+  ["REC-006","0060X00000ABC06","0010X00000DEF06","0050X00000GHI06","Stark – Consumption",310000,75,"USD","2025-03-20 13:00:00","2025-04-10 16:00:00",false],
+  ["REC-007","0060X00000ABC07","0010X00000DEF07","0050X00000GHI07","Pied Piper – ARR",52000,14,"USD","2025-04-05 07:30:00","2025-04-05 07:30:00",false],
+  ["REC-008","0060X00000ABC08","0010X00000DEF08","0050X00000GHI08","Dunder – Upsell",38000,10,"USD","2025-04-18 09:00:00","2025-05-02 11:00:00",false],
+  ["REC-009","0060X00000ABC09","0010X00000DEF09","0050X00000GHI09","Waystar – Renewal",175000,40,"EUR","2025-05-01 10:30:00","2025-05-01 10:30:00",false],
+  ["REC-010","0060X00000ABC10","0010X00000DEF10","0050X00000GHI10","Cyberdyne – ELA",500000,100,"USD","2025-05-12 14:00:00","2025-06-01 08:00:00",false],
+  ["REC-011","0060X00000ABC11","0010X00000DEF11","0050X00000GHI11","Oscorp – Pilot",29000,8,"USD","2025-06-03 09:15:00","2025-06-03 09:15:00",false],
+  ["REC-012","0060X00000ABC12","0010X00000DEF12","0050X00000GHI12","Vandelay – Upgrade",93000,25,"GBP","2025-06-15 11:00:00","2025-07-01 10:00:00",false],
+  ["REC-013","0060X00000ABC13","0010X00000DEF13","0050X00000GHI13","Prestige – Expansion",145000,35,"USD","2025-07-07 08:00:00","2025-07-07 08:00:00",false],
+  ["REC-014","0060X00000ABC14","0010X00000DEF14","0050X00000GHI14","Soylent – Cancelled",0,0,"USD","2025-07-20 12:00:00","2025-08-01 09:00:00",true],
+  ["REC-015","0060X00000ABC15","0010X00000DEF15","0050X00000GHI15","InGen – Q3 New Biz",220000,55,"EUR","2025-08-01 10:00:00","2025-08-01 10:00:00",false],
+];
+
+const tbody=document.getElementById('data-rows');
+rows.forEach(r=>{
+  const tr=document.createElement('tr');
+  const isDeleted=r[10];
+  r.forEach((v,i)=>{
+    const td=document.createElement('td');
+    if(isDeleted && i!==10) td.classList.add('deleted');
+    if(i===10){
+      td.innerHTML=v?'<span class="badge b-del">TRUE</span>':'<span class="badge b-false">FALSE</span>';
+    } else if(i===5){
+      td.textContent=Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+    } else {
+      td.textContent=v;
+    }
+    tr.appendChild(td);
+  });
+  tbody.appendChild(tr);
+});
+
+// Build INSERT SQL
+const cols='id, opportunityid, accountid, userid, name, booking_amount_currency, seats, currencyisocode, createdat, updatedat, isdeleted';
+const lines=[`INSERT INTO revenue_data.public.clari_bookings\n  (${cols})\nVALUES`];
+rows.forEach((r,i)=>{
+  const vals=r.map((v,j)=>{
+    if(j===10) return v?'TRUE':'FALSE';
+    if(typeof v==='number') return v.toFixed(2);
+    return `'${v}'`;
+  });
+  lines.push(`  (${vals.join(', ')})${i<rows.length-1?',':';'}`);
+});
+document.getElementById('ins-pre').textContent=lines.join('\n');
+
+function show(id,btn){
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('pane-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+const sources=[
+  {
+    num:'01', name:'Snowflake', tag:'Native Connector', tagAccent:true,
+    prereqs:[
+      'Snowflake account with permissions to create a user and warehouse for Clari',
+      'Change Tracking enabled (TRUE) on all tables selected for ingestion',
+      'Dedicated read-only integration user with access to warehouse, database, schema, and tables',
+      'Key-pair authentication required (Snowflake-mandated) — provide full PEM-formatted private key with headers/footers',
+      'At least one numeric field to enable rollups; id column marked as primary key',
+      'At least one of accountid, opportunityid, or userid present; all field names must be lowercase',
+      'updatedat column required to capture data changes',
+      'IP whitelisting available on request if network restricts outbound traffic',
+    ],
+    link:'https://clarius.atlassian.net/wiki/spaces/PD/pages/4552884472/Snowflake+Native+Connection',
+    linkLabel:'Clari native connector guide',
+  },
+  {
+    num:'02', name:'BigQuery', tag:'GA',
+    prereqs:[
+      'BigQuery account with permissions to assign Admin role at the project level',
+      'Google Cloud project with BigQuery API enabled',
+      'A Fivetran user account with permissions to create or manage connections',
+      'Regular or linked dataset (without data egress restriction)',
+    ],
+    link:'https://fivetran.com/docs/connectors/databases/bigquery/setup-guide',
+  },
+  {
+    num:'03', name:'Databricks', tag:'GA',
+    prereqs:[
+      'Databricks account using Unity Catalog (Hive Metastore / legacy non-Unity Catalog not supported)',
+      'At least one SQL warehouse or compute cluster to sync from',
+      'Tables stored in Delta format only',
+      'A Fivetran user account with permissions to create or manage connections',
+    ],
+    link:'https://fivetran.com/docs/connectors/databases/databricks/setup-guide',
+  },
+  {
+    num:'04', name:'Amazon Aurora PostgreSQL', tag:'GA',
+    prereqs:[
+      'Aurora PostgreSQL instance with public accessibility enabled (or SSH tunnel configured)',
+      'VPC security group inbound rule allowing Fivetran IP addresses',
+      'Dedicated read-only Fivetran database user with SELECT on required schemas',
+      'Aurora PostgreSQL v10+ for logical replication; earlier versions use query-based method',
+      'Optional: read replica recommended to avoid load on primary',
+    ],
+    link:'https://fivetran.com/docs/connectors/databases/postgresql/aurora-configuration',
+  },
+  {
+    num:'05', name:'Amazon RDS for SQL Server', tag:'GA',
+    prereqs:[
+      'Enterprise or Standard edition of SQL Server only',
+      'RDS instance accessible by Fivetran (VPC security group or SSH tunnel)',
+      'Dedicated read-only Fivetran database user',
+      'Enterprise or Business Critical Fivetran plan required for Hybrid deployment',
+    ],
+    link:'https://fivetran.com/docs/connectors/databases/sql-server/rds-setup-guide',
+  },
+  {
+    num:'06', name:'MySQL', tag:'GA',
+    prereqs:[
+      'MySQL version 5.5 or above (5.5.40 earliest tested)',
+      'Database host IP or hostname accessible by Fivetran',
+      'innodb_buffer_pool_size set to at least 1024 MB',
+      'local_infile system variable set to ON',
+      'Dedicated Fivetran-exclusive read-only user with replication permissions',
+      'Binary log enabled for change data capture (GTID mode optional)',
+    ],
+    link:'https://fivetran.com/docs/connectors/databases/mysql',
+  },
+];
+
+const grid=document.getElementById('sources-grid');
+sources.forEach(s=>{
+  const card=document.createElement('div');
+  card.style.cssText='background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.1rem 1.25rem;display:flex;flex-direction:column;gap:10px;';
+  const header=document.createElement('div');
+  header.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;';
+  header.innerHTML=`<div style="display:flex;align-items:center;gap:8px;">
+    <span style="font-size:10px;color:var(--text-faint);font-family:var(--mono)">${s.num}</span>
+    <span style="font-size:13px;font-weight:600">${s.name}</span>
+  </div>
+  <span class="badge ${s.tagAccent?'b-req':'b-opt'}">${s.tag}</span>`;
+  const prereqLabel=document.createElement('div');
+  prereqLabel.style.cssText='font-size:10.5px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;color:var(--text-faint);';
+  prereqLabel.textContent='Fivetran prerequisites';
+  const ul=document.createElement('ul');
+  ul.style.cssText='margin:0;padding-left:1.1rem;display:flex;flex-direction:column;gap:5px;';
+  s.prereqs.forEach(p=>{
+    const li=document.createElement('li');
+    li.style.cssText='font-size:12px;color:var(--text-muted);line-height:1.5;';
+    li.textContent=p;
+    ul.appendChild(li);
+  });
+  const footer=document.createElement('div');
+  footer.style.cssText='padding-top:6px;border-top:1px solid var(--border);';
+  const linkLabel=s.linkLabel||'Fivetran setup guide';
+  footer.innerHTML=`<a href="${s.link}" target="_blank" rel="noopener" style="font-size:11.5px;color:var(--accent-dark);text-decoration:none;display:inline-flex;align-items:center;gap:4px;">
+    ${linkLabel}
+    <svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor"><path d="M3.5 3a.5.5 0 000 1H7.29L2.15 9.15a.5.5 0 00.7.7L8 4.71V8.5a.5.5 0 001 0v-5a.5.5 0 00-.5-.5h-5z"/></svg>
+  </a>`;
+  card.appendChild(header);
+  card.appendChild(prereqLabel);
+  card.appendChild(ul);
+  card.appendChild(footer);
+  grid.appendChild(card);
+});
+
+function copyEl(id){
+  const text=document.getElementById(id).textContent;
+  navigator.clipboard.writeText(text).then(()=>{
+    const btn=event.currentTarget;
+    const orig=btn.innerHTML;
+    btn.textContent='Copied!';
+    setTimeout(()=>btn.innerHTML=orig,1800);
+  });
+}
+</script>
+</body>
+</html>
